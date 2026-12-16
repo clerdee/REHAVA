@@ -8,17 +8,20 @@ import ExerciseTargetsView from './patient/ExerciseTargetsView';
 import SessionLogsView from './patient/SessionLogsView';
 import AppointmentsView from './patient/AppointmentsView';
 import ProfileBaselineView from './patient/ProfileBaselineView';
+import DashboardView from './DashboardView';
 import NotificationToast from './NotificationToast';
 
 const VALID_TABS = ['overview', 'telemetry', 'exercises', 'sessions', 'appointments', 'profile', 'notifications'];
 
-export default function PatientDashboard({ user, onLogout, onLaunchLiveTelemetry }) {
+export default function PatientDashboard({ user, onLogout }) {
   const [activeNav, setActiveNav, clearActiveTab] = usePersistentTab('overview', VALID_TABS);
   const [searchTerm, setSearchTerm] = useState('');
   const [toast, setToast] = useState({ message: '', type: 'info', title: 'System Notice' });
 
   const notify = (message, type = 'info', title = 'System Notice') => setToast({ message, type, title });
   const clearToast = () => setToast(prev => ({ ...prev, message: '' }));
+
+  const handleOpenTelemetryTab = () => setActiveNav('telemetry');
 
   const handleLogout = () => {
     clearActiveTab();
@@ -34,7 +37,7 @@ export default function PatientDashboard({ user, onLogout, onLaunchLiveTelemetry
       <Sidebar
         activeNav={activeNav}
         setActiveNav={setActiveNav}
-        onLaunchLiveTelemetry={onLaunchLiveTelemetry}
+        onLaunchLiveTelemetry={handleOpenTelemetryTab}
         user={user}
         onLogout={handleLogout}
       />
@@ -53,7 +56,7 @@ export default function PatientDashboard({ user, onLogout, onLaunchLiveTelemetry
             <OverviewView
               user={user}
               onNavigate={setActiveNav}
-              onLaunchLiveTelemetry={onLaunchLiveTelemetry}
+              onLaunchLiveTelemetry={handleOpenTelemetryTab}
             />
           )}
 
@@ -61,39 +64,10 @@ export default function PatientDashboard({ user, onLogout, onLaunchLiveTelemetry
             <PreviousNotificationsView onBackToOverview={() => setActiveNav('overview')} />
           )}
 
-          {activeNav === 'telemetry' && (
-            <div className="bg-white p-8 rounded-[2rem] border border-slate-200 shadow-xs space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h2 className="text-xl font-black text-slate-900">Live Hardware Telemetry</h2>
-                  <p className="text-xs text-slate-400 mt-0.5">
-                    Real-time FSR plantar ground pressure at MPU-6050 joint orientation angles.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={onLaunchLiveTelemetry}
-                  className="px-4 py-2 bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer"
-                >
-                  Launch Full Stream Console →
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-                <div className="p-5 rounded-2xl bg-slate-50 border border-slate-100">
-                  <span className="text-[10px] font-bold uppercase text-slate-400">Heel Contact (FSR)</span>
-                  <div className="text-2xl font-black text-slate-900 mt-1">0 ADC</div>
-                </div>
-                <div className="p-5 rounded-2xl bg-slate-50 border border-slate-100">
-                  <span className="text-[10px] font-bold uppercase text-slate-400">Sagittal Knee Pitch</span>
-                  <div className="text-2xl font-black text-indigo-600 mt-1">0.0°</div>
-                </div>
-              </div>
-            </div>
-          )}
+          {activeNav === 'telemetry' && <DashboardView />}
 
           {activeNav === 'exercises' && <ExerciseTargetsView />}
-          {activeNav === 'sessions' && <SessionLogsView onLaunchLiveTelemetry={onLaunchLiveTelemetry} />}
+          {activeNav === 'sessions' && <SessionLogsView onLaunchLiveTelemetry={handleOpenTelemetryTab} />}
           {activeNav === 'appointments' && <AppointmentsView user={user} />}
           {activeNav === 'profile' && <ProfileBaselineView user={user} />}
         </main>
